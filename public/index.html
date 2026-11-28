@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FootCraft Wholesale | Direct Factory B2B Footwear Marketplace</title>
 
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/quote.css">
     <link rel="stylesheet" href="queries/Mqueries.css">
@@ -271,5 +274,11 @@
 </footer>
 
 <script src="JavaScript/script.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+</script>
 </body>
 </html>
