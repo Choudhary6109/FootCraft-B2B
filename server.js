@@ -144,7 +144,13 @@ Payment Mode: ${paymentMethod || 'CASH_ON_DELIVERY'}
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.get('/.well-known/assetlinks.json', (req, res) => {
+    res.type('application/json').sendFile(
+        path.join(__dirname, 'public', '.well-known', 'assetlinks.json'),
+        { dotfiles: 'allow' }
+    );
+});
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'allow' }));
 
 // ==========================================
 // JWT AUTHENTICATION MIDDLEWARE (ADMIN & BUYER)
