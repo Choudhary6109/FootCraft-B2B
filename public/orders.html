@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders & Live Tracking | FootCraft B2B</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <link rel="stylesheet" href="queries/Mqueries.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .buyer-wrapper { max-width: 1050px; margin: 2.5rem auto; padding: 0 1.25rem; }
+        .auth-box { max-width: 470px; margin: 2.5rem auto; background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; }
+        .auth-tabs { display: flex; gap: 8px; margin-bottom: 1.4rem; border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; }
+        .auth-tab { flex: 1; padding: 9px 6px; border: none; background: #f3f4f6; font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        .auth-tab.active { background: var(--color-mocha, #5c4033); color: #fff; }
+        .form-group { margin-bottom: 0.9rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap input { padding-right: 42px; }
+        .toggle-eye-btn { position: absolute; right: 10px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 1rem; padding: 4px; }
+        .order-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .order-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.9rem; margin-bottom: 1rem; }
+        .tracker-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 1rem 0; text-align: center; }
+        .step-item { padding: 8px 4px; border-radius: 8px; background: #f3f4f6; color: #6b7280; font-size: 0.76rem; font-weight: 600; }
+        .step-item.done { background: #dcfce7; color: #166534; }
+        .step-item.current { background: #2563eb; color: #fff; }
+        .pay-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+        .pay-paid { background: #dcfce7; color: #166534; }
+        .pay-cod { background: #fef3c7; color: #92400e; }
+        .btn-pay-now { background: #16a34a; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.82rem; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+        .modal-card { background: #fff; padding: 1.75rem; border-radius: 12px; width: 100%; max-width: 420px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <span class="logo-badge">B2B</span> FootCraft
+        </a>
+        <nav style="display: flex; align-items: center; gap: 12px;">
+            <a href="index.html" class="cart-btn" style="text-decoration: none;">
+                <i class="fa-solid fa-store"></i> Back to Storefront
+            </a>
+            <button type="button" id="buyerLogoutBtn" onclick="logoutBuyer()" style="display:none; background:#dc2626; color:#fff; border:none; padding:9px 14px; border-radius:6px; cursor:pointer; font-weight:600;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="buyer-wrapper">
+
+    <!-- ========================================== -->
+    <!-- 1. BUYER AUTH (SMS OTP / PASSWORD / SIGNUP) -->
+    <!-- ========================================== -->
+    <div id="buyerAuthBox" class="auth-box">
+        <h2 style="text-align: center; margin-bottom: 0.35rem;">Buyer Account & Order Tracking</h2>
+        <p style="text-align: center; color: #6b7280; font-size: 0.88rem; margin-bottom: 1.25rem;">
+            Sign in with instant mobile SMS OTP or password to view all orders, track shipments, and pay online.
+        </p>
+
+        <div class="auth-tabs">
+            <button type="button" id="tabOtpBtn" class="auth-tab active" onclick="switchBuyerTab('otp')">SMS OTP Login</button>
+            <button type="button" id="tabPassLoginBtn" class="auth-tab" onclick="switchBuyerTab('login')">Password Sign In</button>
+            <button type="button" id="tabRegisterBtn" class="auth-tab" onclick="switchBuyerTab('register')">New User Signup</button>
+        </div>
+
+        <!-- TAB 1: MOBILE / EMAIL OTP LOGIN -->
+        <form id="buyerOtpForm" onsubmit="handleVerifyOtp(event)">
+            <div class="form-group">
+                <label for="otpPhone">Mobile Number (10-digit Indian Number) *</label>
+                <input type="tel" id="otpPhone" maxlength="10" placeholder="e.g., 7006296908" required>
+            </div>
+            <div class="form-group">
+                <label for="otpEmail">Email Address (Optional — to also link email orders)</label>
+                <input type="email" id="otpEmail" placeholder="buyer@footwear.com">
+            </div>
+            <div class="form-group">
+                <label for="otpBusinessName">Shop / Business Name (for new users)</label>
+                <input type="text" id="otpBusinessName" placeholder="e.g., Malik Footwear Retail">
+            </div>
+            <button type="button" id="sendOtpBtn" onclick="handleSendOtp()" class="submit-btn" style="background: #2563eb; margin-bottom: 1rem;">
+                <i class="fa-solid fa-comment-sms"></i> Send 6-Digit SMS OTP
+            </button>
+
+            <div id="otpVerifyArea" style="display: none;">
+                <div class="form-group">
+                    <label for="otpCodeInput">Enter 6-Digit OTP Received on Phone *</label>
+                    <input type="text" id="otpCodeInput" maxlength="6" placeholder="e.g., 482910" required>
+                    <small id="otpStatusHint" style="display:block; margin-top:4px; color:#047857; font-weight:600;"></small>
+                </div>
+                <button type="submit" class="submit-btn">Verify OTP & View My Orders</button>
+            </div>
+        </form>
+
+        <!-- TAB 2: PASSWORD SIGN IN (WITH SHOW/HIDE EYE) -->
+        <form id="buyerLoginForm" onsubmit="handleBuyerPasswordLogin(event)" style="display: none;">
+            <div class="form-group">
+                <label for="buyerLoginEmail">Registered Email *</label>
+                <input type="email" id="buyerLoginEmail" placeholder="buyer@footwear.com" required>
+            </div>
+            <div class="form-group">
+                <label for="buyerLoginPassword">Password (Click eye icon to view)</label>
+                <div class="password-wrap">
+                    <input type="password" id="buyerLoginPassword" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-eye-btn" onclick="toggleFieldEye('buyerLoginPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Sign In to My Orders</button>
+        </form>
+
+        <!-- TAB 3: NEW USER SIGNUP (WITH RETYPE PASSWORD & SHOW/HIDE EYE) -->
+        <form id="buyerRegisterForm" onsubmit="handleBuyerRegister(event)" style="display: none;">
+            <div class="form-group">
+                <label for="buyerRegBusiness">GST / Business Name *</label>
+                <input type="text" id="buyerRegBusiness" placeholder="e.g., Malik Footwear Retail" required>
+            </div>
+            <div class="form-group">
+                <label for="buyerRegEmail">Email Address *</label>
+                <input type="email" id="buyerRegEmail" placeholder="buyer@footwear.com" required>
+            </div>
+            <div class="form-group">
+                <label for="buyerRegPhone">Phone / WhatsApp Number *</label>
+                <input type="tel" id="buyerRegPhone" placeholder="+91 9876543210" required>
+            </div>
+            <div class="form-group">
+                <label for="buyerRegPassword">Create Password *</label>
+                <div class="password-wrap">
+                    <input type="password" id="buyerRegPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                    <button type="button" class="toggle-eye-btn" onclick="toggleFieldEye('buyerRegPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="buyerRegConfirmPassword">Retype Password *</label>
+                <div class="password-wrap">
+                    <input type="password" id="buyerRegConfirmPassword" placeholder="Re-enter password to confirm" minlength="6" required>
+                    <button type="button" class="toggle-eye-btn" onclick="toggleFieldEye('buyerRegConfirmPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Create Account & View Orders</button>
+        </form>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. BUYER ORDERS & LIVE TRACKING DASHBOARD  -->
+    <!-- ========================================== -->
+    <div id="buyerOrdersDashboard" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem;">
+            <div>
+                <h1 style="margin: 0; font-size: 1.6rem;">My Wholesale Orders & Live Tracking</h1>
+                <p id="buyerWelcomeLine" style="color: #6b7280; margin-top: 4px;"></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="loadMyOrders()" class="cart-btn">
+                    <i class="fa-solid fa-rotate"></i> Refresh Tracking
+                </button>
+                <a href="index.html#bulk-order" class="submit-btn" style="text-decoration:none; width:auto; padding:10px 18px;">
+                    + Place New Order
+                </a>
+            </div>
+        </div>
+
+        <div id="myOrdersListContainer"></div>
+    </div>
+
+</div>
+
+<!-- Online Payment Modal for Pending / COD Orders -->
+<div id="payOrderModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-credit-card"></i> Pay Online for Order <span id="payModalOrderLabel"></span></h3>
+        <input type="hidden" id="payModalOrderId">
+        <input type="hidden" id="payModalCaseQty">
+        <div class="form-group">
+            <label for="payModalMethod">Choose Online Payment Method</label>
+            <select id="payModalMethod">
+                <option value="UPI_QR">UPI / Google Pay / QR Code</option>
+                <option value="DEBIT_CREDIT_CARD">Debit / Credit Card (Visa, Mastercard, RuPay)</option>
+                <option value="NETBANKING">NetBanking (SBI, HDFC, ICICI, Axis)</option>
+                <option value="RTGS_NEFT">RTGS / NEFT Business Transfer</option>
+            </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:1.25rem;">
+            <button type="button" onclick="closePayModal()" class="auth-tab" style="flex:0 0 auto; padding:9px 16px;">Cancel</button>
+            <button type="button" onclick="confirmOnlineOrderPayment()" class="submit-btn" style="width:auto; padding:9px 18px;">Proceed to Pay</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:3000' : '';
+const STAGES = ['ORDER_PLACED', 'PACKED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+const STAGE_LABELS = ['1. Order Placed', '2. Packed', '3. In Transit', '4. Out for Delivery', '5. Delivered'];
+let resolvedOtpAccountEmail = '';
+
+function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function toggleFieldEye(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+function switchBuyerTab(mode) {
+    document.getElementById('buyerOtpForm').style.display = mode === 'otp' ? 'block' : 'none';
+    document.getElementById('buyerLoginForm').style.display = mode === 'login' ? 'block' : 'none';
+    document.getElementById('buyerRegisterForm').style.display = mode === 'register' ? 'block' : 'none';
+
+    document.getElementById('tabOtpBtn').classList.toggle('active', mode === 'otp');
+    document.getElementById('tabPassLoginBtn').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
+}
+
+async function handleSendOtp() {
+    const phone = document.getElementById('otpPhone').value.trim();
+    const email = document.getElementById('otpEmail').value.trim();
+    const businessName = document.getElementById('otpBusinessName').value.trim();
+    if (!phone && !email) return alert('Please enter your 10-digit mobile number.');
+
+    const btn = document.getElementById('sendOtpBtn');
+    btn.disabled = true;
+    btn.innerText = 'Sending SMS OTP...';
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/users/send-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, email, businessName })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
+
+        resolvedOtpAccountEmail = data.accountEmail || '';
+        document.getElementById('otpVerifyArea').style.display = 'block';
+        document.getElementById('otpStatusHint').textContent = data.message;
+    } catch (err) {
+        alert(err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-comment-sms"></i> Resend 6-Digit SMS OTP';
+    }
+}
+
+async function handleVerifyOtp(e) {
+    e.preventDefault();
+    const phone = document.getElementById('otpPhone').value.trim();
+    const email = resolvedOtpAccountEmail || document.getElementById('otpEmail').value.trim();
+    const otpCode = document.getElementById('otpCodeInput').value.trim();
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/users/verify-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, email, otpCode })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'OTP verification failed');
+
+        saveBuyerSession(data.token, data.user);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function handleBuyerPasswordLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('buyerLoginEmail').value.trim();
+    const password = document.getElementById('buyerLoginPassword').value;
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/users/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sign in failed');
+
+        saveBuyerSession(data.token, data.user);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function handleBuyerRegister(e) {
+    e.preventDefault();
+    const businessName = document.getElementById('buyerRegBusiness').value.trim();
+    const email = document.getElementById('buyerRegEmail').value.trim();
+    const phone = document.getElementById('buyerRegPhone').value.trim();
+    const password = document.getElementById('buyerRegPassword').value;
+    const confirmPassword = document.getElementById('buyerRegConfirmPassword').value;
+
+    if (password !== confirmPassword) {
+        return alert('Passwords do not match! Click the eye icon to verify both password fields match.');
+    }
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/users/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ businessName, email, phone, password, confirmPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+        alert('Buyer account created! Loading your orders...');
+        saveBuyerSession(data.token, data.user);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+function saveBuyerSession(token, user) {
+    localStorage.setItem('footcraft_buyer_token', token);
+    localStorage.setItem('footcraft_buyer_user', JSON.stringify(user));
+    showBuyerOrdersView(user);
+}
+
+function logoutBuyer() {
+    localStorage.removeItem('footcraft_buyer_token');
+    localStorage.removeItem('footcraft_buyer_user');
+    document.getElementById('buyerAuthBox').style.display = 'block';
+    document.getElementById('buyerOrdersDashboard').style.display = 'none';
+    document.getElementById('buyerLogoutBtn').style.display = 'none';
+}
+
+function showBuyerOrdersView(user) {
+    document.getElementById('buyerAuthBox').style.display = 'none';
+    document.getElementById('buyerOrdersDashboard').style.display = 'block';
+    document.getElementById('buyerLogoutBtn').style.display = 'inline-block';
+    const contactTag = [user.phone ? `+91 ${user.phone}` : null, !user.email.endsWith('@mobile.footcraft.in') ? user.email : null].filter(Boolean).join(' • ');
+    document.getElementById('buyerWelcomeLine').textContent = `Signed in as ${user.business_name} (${contactTag})`;
+    loadMyOrders();
+}
+
+async function loadMyOrders() {
+    const container = document.getElementById('myOrdersListContainer');
+    const token = localStorage.getItem('footcraft_buyer_token') || '';
+    const user = JSON.parse(localStorage.getItem('footcraft_buyer_user') || 'null');
+    if (!user) return;
+
+    container.innerHTML = '<p style="text-align:center; padding:2rem;">Loading your wholesale orders...</p>';
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/my-orders?email=${encodeURIComponent(user.email || '')}&phone=${encodeURIComponent(user.phone || '')}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to load orders');
+
+        const orders = json.data || [];
+        if (orders.length === 0) {
+            container.innerHTML = `
+                <div class="order-card" style="text-align:center; padding:2.5rem;">
+                    <h3>No orders found yet</h3>
+                    <p style="color:#6b7280; margin:0.5rem 0 1.25rem;">Place your first wholesale carton order using this mobile number or email to track live factory dispatch here.</p>
+                    <a href="index.html#bulk-order" class="submit-btn" style="text-decoration:none; width:auto; padding:10px 22px;">Browse Footwear Catalog</a>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = '';
+        orders.forEach(o => {
+            const currentIdx = Math.max(0, STAGES.indexOf(o.order_status || 'ORDER_PLACED'));
+            const dateStr = new Date(o.created_at).toLocaleDateString('en-IN', {
+                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            const isPaid = o.payment_status === 'PAID_ONLINE';
+            const payBadge = isPaid
+                ? `<span class="pay-pill pay-paid"><i class="fa-solid fa-circle-check"></i> PAID ONLINE (${escapeHTML(o.payment_method || 'UPI/Card')})</span>`
+                : `<span class="pay-pill pay-cod"><i class="fa-solid fa-clock"></i> ${escapeHTML(o.payment_method || 'CASH ON DELIVERY')}</span>`;
+
+            const payNowBtn = !isPaid
+                ? `<button type="button" class="btn-pay-now" onclick="openPayModal(${o.id}, ${o.case_qty || 1})"><i class="fa-solid fa-wallet"></i> Pay Online Now</button>`
+                : '';
+
+            const stepsHtml = STAGE_LABELS.map((label, idx) => {
+                let cls = 'step-item';
+                if (idx < currentIdx) cls += ' done';
+                else if (idx === currentIdx) cls += ' current';
+                return `<div class="${cls}">${label}</div>`;
+            }).join('');
+
+            const mapPinAnchor = (o.delivery_lat && o.delivery_lng)
+                ? `<a href="https://www.google.com/maps?q=${o.delivery_lat},${o.delivery_lng}" target="_blank" style="margin-left:6px; color:#2563eb; font-weight:600; text-decoration:none;"><i class="fa-solid fa-map-location-dot"></i> View Map Pin</a>`
+                : '';
+
+            const addressBlock = o.delivery_address
+                ? `<div style="margin-bottom:8px; font-size:0.85rem; color:#374151; background:#f3f4f6; padding:8px 12px; border-radius:6px;">
+                       <i class="fa-solid fa-location-dot" style="color:#dc2626;"></i>
+                       <strong>Deliver To:</strong> ${escapeHTML(o.delivery_address)}
+                       ${mapPinAnchor}
+                   </div>`
+                : '';
+
+            const card = document.createElement('div');
+            card.className = 'order-card';
+            card.innerHTML = `
+                <div class="order-header">
+                    <div>
+                        <strong style="font-size:1.05rem;">Order #FC-${o.id}</strong>
+                        <span style="color:#6b7280; font-size:0.85rem; margin-left:8px;">Placed on ${dateStr}</span>
+                        <div style="margin-top:6px; font-weight:600; color:#111827;">${escapeHTML(o.sku)} — ${o.case_qty} Case(s) (${o.case_qty * 12} Pairs)</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        ${payBadge}
+                        ${payNowBtn}
+                    </div>
+                </div>
+                <div class="tracker-steps">${stepsHtml}</div>
+                ${addressBlock}
+                <div style="background:#f9fafb; padding:10px 14px; border-radius:8px; font-size:0.86rem; color:#374151;">
+                    <i class="fa-solid fa-truck-fast" style="color:#2563eb;"></i>
+                    <strong>Latest Update:</strong> ${escapeHTML(o.tracking_note || 'Order received at factory warehouse')}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    } catch (err) {
+        container.innerHTML = `<p style="color:#dc2626; text-align:center;">${escapeHTML(err.message)}</p>`;
+    }
+}
+
+function openPayModal(orderId, caseQty) {
+    document.getElementById('payModalOrderId').value = orderId;
+    document.getElementById('payModalCaseQty').value = caseQty || 1;
+    document.getElementById('payModalOrderLabel').textContent = `#FC-${orderId}`;
+    document.getElementById('payOrderModal').style.display = 'flex';
+}
+
+function closePayModal() {
+    document.getElementById('payOrderModal').style.display = 'none';
+}
+
+async function confirmOnlineOrderPayment() {
+    const dbOrderId = document.getElementById('payModalOrderId').value;
+    const caseQty = parseInt(document.getElementById('payModalCaseQty').value, 10) || 1;
+    const paymentMethod = document.getElementById('payModalMethod').value;
+    const user = JSON.parse(localStorage.getItem('footcraft_buyer_user') || '{}');
+    const amountInRupees = caseQty * 12 * 300;
+
+    try {
+        const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amountInRupees, receiptId: `fc_ord_${dbOrderId}` })
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok) throw new Error(orderData.error || 'Failed to initialize payment');
+
+        closePayModal();
+
+        let paymentPayload = {
+            dbOrderId,
+            paymentMethod,
+            razorpay_order_id: `ONLINE_${Date.now()}`,
+            razorpay_signature: 'DEMO_SIG'
+        };
+
+        if (!orderData.simulated && typeof Razorpay !== 'undefined') {
+            const rzpResponse = await new Promise((resolve, reject) => {
+                const rzp = new Razorpay({
+                    key: orderData.keyId,
+                    amount: orderData.order.amount,
+                    currency: 'INR',
+                    name: 'FootCraft B2B Wholesale',
+                    description: `Wholesale Order #FC-${dbOrderId}`,
+                    order_id: orderData.order.id,
+                    prefill: {
+                        name: user.business_name || '',
+                        email: user.email && !user.email.endsWith('@mobile.footcraft.in') ? user.email : '',
+                        contact: user.phone || ''
+                    },
+                    config: {
+                        display: {
+                            blocks: {
+                                upi_block: {
+                                    name: 'Pay via UPI / Google Pay / QR',
+                                    instruments: [{ method: 'upi' }]
+                                }
+                            },
+                            sequence: ['block.upi_block'],
+                            preferences: { show_default_blocks: true }
+                        }
+                    },
+                    theme: { color: '#5c4033' },
+                    handler: (res) => resolve(res),
+                    modal: { ondismiss: () => reject(new Error('Payment window closed before completion.')) }
+                });
+                rzp.open();
+            });
+            paymentPayload = { ...paymentPayload, ...rzpResponse };
+        }
+
+        const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(paymentPayload)
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok) throw new Error(verifyData.error || 'Payment verification failed');
+
+        alert(`Payment confirmed via ${paymentMethod}! Your order status is now PAID ONLINE.`);
+        loadMyOrders();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const savedUser = JSON.parse(localStorage.getItem('footcraft_buyer_user') || 'null');
+    if (savedUser) {
+        showBuyerOrdersView(savedUser);
+    }
+});
+</script>
+</body>
+</html>

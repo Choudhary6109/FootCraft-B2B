@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your B2B Wholesale Quote | FootCraft</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <link rel="stylesheet" href="queries/Mqueries.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Header Landmark -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-badge">B2B</span> FootCraft
+            </a>
+            <nav>
+                <a href="index.html" class="cart-btn" style="text-decoration: none;">
+                    <i class="fa-solid fa-arrow-left"></i> Return to Catalog
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="quote-wrapper">
+        <div class="catalog-header">
+            <h2>Your B2B Wholesale Quote Summary</h2>
+            <p style="color: var(--color-text-muted);">Review selected cartons before final invoice generation</p>
+        </div>
+
+        <!-- Dynamic Container for Cart Items -->
+        <div id="quotePageContainer"></div>
+
+        <!-- Order Total & Actions -->
+        <div class="quote-summary-bar" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center;">
+            <a href="index.html" class="add-to-quote-btn" style="text-decoration: none; display: inline-block; width: auto; padding: 0.75rem 1.5rem;">
+                + Add More Footwear
+            </a>
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <h3 style="font-size: 1.3rem; margin: 0;">
+                    Estimated Total: <span id="quotePageTotal" style="color: #2e7d32; font-weight: 700;">₹0</span>
+                </h3>
+                <button type="button" id="proceedCheckoutBtn" class="submit-btn" onclick="proceedToBulkOrder()" style="width: auto; margin: 0; padding: 0.75rem 1.5rem;">
+                    Proceed to Bulk Order <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Landmark -->
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FootCraft B2B Marketplace | Direct Factory Orders</p>
+        </div>
+    </footer>
+
+    <!-- Quote Logic Script -->
+    <script>
+        function getQuoteItems() {
+            return JSON.parse(localStorage.getItem('quoteItems')) || [];
+        }
+
+        function saveQuoteItems(items) {
+            localStorage.setItem('quoteItems', JSON.stringify(items));
+        }
+
+        function renderStandaloneQuote() {
+            const container = document.getElementById('quotePageContainer');
+            const totalElement = document.getElementById('quotePageTotal');
+            const proceedBtn = document.getElementById('proceedCheckoutBtn');
+            const items = getQuoteItems();
+
+            if (!container) return;
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-quote-box">
+                        <i class="fa-solid fa-boxes-packing" style="font-size: 4rem; margin-bottom: 1rem; color: #ccc;"></i>
+                        <h3 style="margin-bottom: 0.5rem; color: #333;">Your quote request is currently empty.</h3>
+                        <p style="margin-top: 0.5rem;"><a href="index.html" style="color: var(--color-mocha); text-decoration: underline; font-weight: 600;">Browse our direct factory catalog to add shoe cases</a></p>
+                    </div>`;
+                if (totalElement) totalElement.innerText = "₹0";
+                if (proceedBtn) proceedBtn.style.display = "none";
+                return;
+            }
+
+            if (proceedBtn) proceedBtn.style.display = "inline-block";
+
+            let overallTotal = 0;
+            let tableHtml = `
+                <table class="quote-table">
+                    <thead>
+                        <tr>
+                            <th>Product Detail</th>
+                            <th>Price / Case (12 Pairs)</th>
+                            <th style="text-align: center;">Cartons (Cases)</th>
+                            <th style="text-align: right;">Subtotal</th>
+                            <th style="text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            items.forEach((item, idx) => {
+                const subtotal = item.pricePerCase * item.cases;
+                overallTotal += subtotal;
+                const imgSrc = item.img || 'images/sports_running_shoes.jpg';
+
+                tableHtml += `
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="${imgSrc}" alt="${item.name}" class="product-thumb">
+                                <div>
+                                    <strong style="font-size: 1rem; color: #222;">${item.name}</strong>
+                                    <br>
+                                    <small style="color: #777;">Wholesale Case Pack</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>₹${item.pricePerCase.toLocaleString('en-IN')}</td>
+                        <td style="text-align: center;">
+                            <button type="button" class="qty-btn" onclick="adjustPageQty(${idx}, -1)">-</button>
+                            <span style="margin: 0 10px; font-weight: 600;">${item.cases}</span>
+                            <button type="button" class="qty-btn" onclick="adjustPageQty(${idx}, 1)">+</button>
+                        </td>
+                        <td style="text-align: right; font-weight: 600;">₹${subtotal.toLocaleString('en-IN')}</td>
+                        <td style="text-align: center;">
+                            <button type="button" class="remove-btn" onclick="removePageItem(${idx})" title="Remove Item">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableHtml += `</tbody></table>`;
+            container.innerHTML = tableHtml;
+
+            if (totalElement) {
+                totalElement.innerText = `₹${overallTotal.toLocaleString('en-IN')}`;
+            }
+        }
+
+        function adjustPageQty(index, change) {
+            let items = getQuoteItems();
+            if (items[index]) {
+                items[index].cases += change;
+                if (items[index].cases <= 0) {
+                    items.splice(index, 1);
+                }
+                saveQuoteItems(items);
+                renderStandaloneQuote();
+            }
+        }
+
+        function removePageItem(index) {
+            let items = getQuoteItems();
+            items.splice(index, 1);
+            saveQuoteItems(items);
+            renderStandaloneQuote();
+        }
+
+        function proceedToBulkOrder() {
+            const items = getQuoteItems();
+            if (items.length === 0) return;
+            sessionStorage.setItem('bulkOrderItems', JSON.stringify(items));
+            window.location.href = 'bulk-order.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', renderStandaloneQuote);
+    </script>
+</body>
+</html>

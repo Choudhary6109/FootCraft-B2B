@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factory & Admin Portal | FootCraft B2B</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <link rel="stylesheet" href="queries/Mqueries.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .portal-wrapper { max-width: 1150px; margin: 2.5rem auto; padding: 0 1.25rem; }
+        .auth-card { max-width: 460px; margin: 3rem auto; background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; }
+        .auth-tabs { display: flex; gap: 10px; margin-bottom: 1.5rem; border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; }
+        .auth-tab-btn { flex: 1; padding: 10px; border: none; background: #f3f4f6; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        .auth-tab-btn.active { background: var(--color-mocha, #5c4033); color: #fff; }
+        .dashboard-tabs { display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .dash-tab-btn { padding: 12px 20px; border: 1px solid #d1d5db; background: #fff; font-weight: 600; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .dash-tab-btn.active { background: var(--color-mocha, #5c4033); color: #fff; border-color: var(--color-mocha, #5c4033); }
+        .panel-box { background: #fff; padding: 1.75rem; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap input { padding-right: 42px; }
+        .toggle-eye-btn { position: absolute; right: 10px; background: none; border: none; color: #6b7280; cursor: pointer; font-size: 1rem; padding: 4px; }
+        .toggle-eye-btn:hover { color: #111827; }
+        .btn-edit { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin-right: 6px; font-size: 0.82rem; }
+        .btn-delete { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.82rem; }
+        .badge-user { background: #fef3c7; color: #92400e; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .badge-qty { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-block; }
+        .badge-status { background: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 5px; font-weight: 600; font-size: 0.76rem; display: inline-block; margin-top: 4px; }
+        .product-thumb-sm { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+        .modal-card { background: #fff; padding: 1.75rem; border-radius: 12px; width: 100%; max-width: 470px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-badge">B2B</span> FootCraft Portal
+            </a>
+            <nav style="display: flex; align-items: center; gap: 12px;">
+                <span id="loggedInUserBadge" class="badge-user" style="display: none;"></span>
+                <a href="index.html" class="cart-btn" style="text-decoration: none;">
+                    <i class="fa-solid fa-store"></i> Live Storefront
+                </a>
+                <button type="button" id="logoutBtn" onclick="logoutPortal()" class="btn-delete" style="display: none; padding: 9px 14px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="portal-wrapper">
+
+        <!-- ========================================== -->
+        <!-- 1. AUTHENTICATION SECTION (LOGIN/REGISTER) -->
+        <!-- ========================================== -->
+        <div id="authSection" class="auth-card">
+            <h2 style="text-align: center; margin-bottom: 0.4rem;">Factory & Admin Access</h2>
+            <p style="text-align: center; color: #6b7280; font-size: 0.9rem; margin-bottom: 1.25rem;">
+                Sign in or register as a shoe manufacturer/retailer to manage orders and list products.
+            </p>
+
+            <div class="auth-tabs">
+                <button type="button" id="showLoginTabBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+                <button type="button" id="showRegisterTabBtn" class="auth-tab-btn" onclick="switchAuthTab('register')">Register Seller / Admin</button>
+            </div>
+
+            <!-- Login Form (With Show/Hide Password Eye for Confirmation) -->
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="loginEmail">Registered Email</label>
+                    <input type="email" id="loginEmail" placeholder="factory@footcraft.in" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label for="loginPassword">Password (Click eye icon to view & confirm)</label>
+                    <div class="password-wrap">
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                        <button type="button" class="toggle-eye-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show or hide password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Login to Portal</button>
+            </form>
+
+            <!-- Register Form (With Retype Password + Show/Hide Eye Icons) -->
+            <form id="adminRegisterForm" onsubmit="handleAdminRegister(event)" style="display: none;">
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                    <label for="regName">Factory / Retailer / Admin Name</label>
+                    <input type="text" id="regName" placeholder="e.g., Agra Star Footwear Pvt Ltd" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                    <label for="regEmail">Business Email</label>
+                    <input type="email" id="regEmail" placeholder="sales@agrastar.in" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                    <label for="regPassword">Create Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                        <button type="button" class="toggle-eye-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show or hide password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                    <label for="regConfirmPassword">Retype Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="regConfirmPassword" placeholder="Re-enter your password" minlength="6" required>
+                        <button type="button" class="toggle-eye-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)" aria-label="Show or hide confirm password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label for="regSecretKey">Partner Invite Passkey</label>
+                    <div class="password-wrap">
+                        <input type="password" id="regSecretKey" placeholder="Enter B2B Passkey (FOOTCRAFT2026)" required>
+                        <button type="button" class="toggle-eye-btn" onclick="togglePasswordVisibility('regSecretKey', this)" aria-label="Show or hide passkey">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Register & Enter Portal</button>
+            </form>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. DASHBOARD SECTION (ORDERS & ADD SHOES)  -->
+        <!-- ========================================== -->
+        <div id="dashboardSection" style="display: none;">
+            <div class="dashboard-tabs">
+                <button type="button" id="tabOrdersBtn" class="dash-tab-btn active" onclick="switchDashboardTab('orders')">
+                    <i class="fa-solid fa-clipboard-list"></i> Orders Received & Tracking
+                </button>
+                <button type="button" id="tabAddProductBtn" class="dash-tab-btn" onclick="switchDashboardTab('products')">
+                    <i class="fa-solid fa-shoe-prints"></i> Add New Shoe / Warehouse Catalog
+                </button>
+            </div>
+
+            <!-- PANEL A: ORDERS RECEIVED -->
+            <div id="ordersPanel" class="panel-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 style="margin: 0;">Wholesale Orders & Dispatch Tracking</h2>
+                        <p id="statusMsg" style="color: #6b7280; font-size: 0.9rem; margin-top: 4px;">Loading orders...</p>
+                    </div>
+                    <button type="button" onclick="fetchOrders()" class="cart-btn">
+                        <i class="fa-solid fa-rotate"></i> Refresh Orders
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="quote-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Buyer / Business</th>
+                                <th>Product SKU</th>
+                                <th>Quantity & Payment</th>
+                                <th>Live Tracking Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PANEL B: ADD NEW SHOE & MANAGE INVENTORY -->
+            <div id="productsPanel" class="panel-box" style="display: none;">
+                <h2 style="margin-bottom: 0.4rem;">Publish New Shoe to B2B Storefront</h2>
+                <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                    Items added here appear immediately on the customer catalog page for bulk ordering.
+                </p>
+
+                <form id="addProductForm" onsubmit="handleAddProduct(event)" enctype="multipart/form-data" style="margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 2px solid #f3f4f6;">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="prodTitle">Shoe Title *</label>
+                            <input type="text" id="prodTitle" placeholder="e.g., Pro-Grip Marathon Running Shoes" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodSku">Unique Factory SKU *</label>
+                            <input type="text" id="prodSku" placeholder="e.g., SKU-RUN-77" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodSupplier">Company / Warehouse Name *</label>
+                            <input type="text" id="prodSupplier" placeholder="e.g., Agra Apex Footwear" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodCategory">Footwear Category *</label>
+                            <select id="prodCategory" required>
+                                <option value="Sports & Running Shoes">Sports & Running Shoes</option>
+                                <option value="Formal Leather Oxfords">Formal Leather Oxfords</option>
+                                <option value="Casual Canvas Sneakers">Casual Canvas Sneakers</option>
+                                <option value="Boots & Safety Shoes">Boots & Safety Shoes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodMoq">Minimum Order Quantity (Cases) *</label>
+                            <input type="number" id="prodMoq" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodStock">Available Warehouse Stock (Cases) *</label>
+                            <input type="number" id="prodStock" min="1" value="100" required>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 1rem 0 0.6rem 0; color: #374151;">Product Photos (Min 4, Max 8) & Optional 4-Sided Video</h4>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="prodImages">Upload Product Images (4 to 8 Photos) *</label>
+                            <input type="file" id="prodImages" accept="image/*" multiple onchange="previewSelectedImages()" required>
+                            <small id="imageCountHint" style="display:block; margin-top:4px; color:#6b7280;">Select 4 to 8 angles (Front, Side, Sole, Back, Top).</small>
+                            <div id="imagePreviewContainer" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prodVideo">Upload 4-Sided Product Video (Optional, MP4/WebM)</label>
+                            <input type="file" id="prodVideo" accept="video/*" onchange="previewSelectedVideo()">
+                            <small id="videoHint" style="display:block; margin-top:4px; color:#6b7280;">Optional 360° / 4-sided walkaround video (Max 50MB).</small>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 1rem 0 0.6rem 0; color: #374151;">Tiered Wholesale Pricing (Per Pair in ₹)</h4>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="tier1Price">Tier 1 Price (1 - 5 Cases) *</label>
+                            <input type="number" id="tier1Price" min="50" placeholder="e.g., 310" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tier2Price">Tier 2 Price (6 - 20 Cases) *</label>
+                            <input type="number" id="tier2Price" min="50" placeholder="e.g., 275" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tier3Price">Tier 3 Price (21+ Cases) *</label>
+                            <input type="number" id="tier3Price" min="50" placeholder="e.g., 245" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label for="prodSpecs">Material, Sole & Packaging Specifications *</label>
+                        <textarea id="prodSpecs" rows="3" placeholder="e.g., Upper: Knitted Mesh | Sole: Phylon Cushion | Sizes: UK 6-10 assorted (12 pairs/carton)" required></textarea>
+                    </div>
+
+                    <button type="submit" id="publishProductBtn" class="submit-btn" style="width: auto; padding: 12px 28px;">
+                        <i class="fa-solid fa-plus"></i> Publish Shoe to Storefront
+                    </button>
+                </form>
+
+                <h3 style="margin-bottom: 1rem;">Active Warehouse Inventory</h3>
+                <div style="overflow-x: auto;">
+                    <table class="quote-table">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>SKU</th>
+                                <th>Shoe Name</th>
+                                <th>Warehouse / Factory</th>
+                                <th>Base Price & Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Order & Update Live Tracking Modal -->
+    <div id="editModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin-top: 0; margin-bottom: 1rem;"><i class="fa-solid fa-truck-fast"></i> Update Order & Live Tracking</h3>
+            <form onsubmit="saveEdit(event)">
+                <input type="hidden" id="editOrderId">
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <label for="editBusinessName">Buyer / Business Name</label>
+                    <input type="text" id="editBusinessName" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <label for="editSku">Product SKU / Summary</label>
+                    <input type="text" id="editSku" required>
+                </div>
+                <div class="form-grid-2" style="margin-bottom: 0.75rem;">
+                    <div class="form-group">
+                        <label for="editCaseQty">Carton Quantity (Cases)</label>
+                        <input type="number" id="editCaseQty" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPaymentStatus">Payment Status</label>
+                        <select id="editPaymentStatus">
+                            <option value="COD_DUE_ON_DELIVERY">COD (Due on Delivery)</option>
+                            <option value="PENDING_PAYMENT">Pending Online / RTGS</option>
+                            <option value="PAID_ONLINE">Paid Online (Confirmed)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <label for="editOrderStatus">Shipment Tracking Stage</label>
+                    <select id="editOrderStatus">
+                        <option value="ORDER_PLACED">1. Order Placed (Confirmed)</option>
+                        <option value="PACKED">2. Packed at Factory Warehouse</option>
+                        <option value="IN_TRANSIT">3. In Transit (Transport / LR Dispatched)</option>
+                        <option value="OUT_FOR_DELIVERY">4. Out for Delivery</option>
+                        <option value="DELIVERED">5. Delivered</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label for="editTrackingNote">Tracking Note / Transport LR Number</label>
+                    <input type="text" id="editTrackingNote" placeholder="e.g., Dispatched via VRL Logistics LR #884920">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" onclick="closeEditModal()" class="auth-tab-btn" style="flex: 0 0 auto; padding: 9px 16px;">Cancel</button>
+                    <button type="submit" class="submit-btn" style="width: auto; padding: 9px 18px;">Save & Update Buyer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="JavaScript/admin.js"></script>
+</body>
+</html>

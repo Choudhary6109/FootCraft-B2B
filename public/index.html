@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootCraft Wholesale | Direct Factory B2B Footwear Marketplace</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <link rel="stylesheet" href="queries/Mqueries.css">
+    
+    <!-- Google Fonts for Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<!-- Top Announcement Landmark -->
+<div class="announcement-bar">
+    <i class="fa-solid fa-truck-ramp-box"></i> Direct Factory Wholesale Marketplace | <span>Free Pallet Shipping</span> on Orders Over ₹50,000
+</div>
+
+<!-- Header Landmark -->
+<header>
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <span class="logo-badge">B2B</span> FootCraft
+        </a>
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--color-text-muted);"></i>
+            <input type="text" id="searchInput" placeholder="Search by shoe type, factory SKU, or material..." onkeyup="filterProducts()">
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#catalog">Catalog</a></li>
+                <li><a href="bulk-order.html">Bulk Order</a></li>
+                <li><a href="orders.html" id="navMyOrdersLink"><i class="fa-solid fa-truck-fast"></i> My Orders</a></li>
+                <li><a href="admin.html">Admin</a></li>
+            </ul>
+            <button class="cart-btn" onclick="openCartAlert()">
+                <i class="fa-solid fa-boxes-packing"></i> Quote (<span id="cartCount">0</span>)
+            </button>
+        </nav>
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-text">
+            <h1>India's Direct Wholesale Footwear Hub</h1>
+            <p>Connect directly with verified shoe manufacturers in Agra, Kanpur, and Delhi. Get tiered bulk discounts with low MOQ for your retail business.</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <h4>500+</h4>
+                    <p>Verified Factories</p>
+                </div>
+                <div class="stat-item">
+                    <h4>12 Pairs</h4>
+                    <p>Low Case MOQ</p>
+                </div>
+                <div class="stat-item">
+                    <h4>48 Hrs</h4>
+                    <p>Dispatch Time</p>
+                </div>
+            </div>
+        </div>
+        <div class="hero-card">
+            <h3><i class="fa-solid fa-shield-halved" style="color: var(--color-mocha);"></i> Supplier Guarantee</h3>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.5rem;">Sample verification available before complete carton shipment. Flexible COD & Instant Online UPI/Card checkout.</p>
+            <div style="margin-top: 0.85rem;">
+                <a href="orders.html" style="font-size: 0.85rem; font-weight: 600; color: #2563eb; text-decoration: none;">
+                    <i class="fa-solid fa-user-check"></i> Buyer OTP Login & Live Order Tracking &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content Layout -->
+<div class="main-layout" id="catalog">
+    
+    <!-- Sidebar Filter -->
+    <aside>
+        <h3><i class="fa-solid fa-filter"></i> Filters</h3>
+        
+        <div class="filter-group">
+            <h4>Category</h4>
+            <label class="filter-option"><input type="checkbox" checked> Sports & Running Shoes</label>
+            <label class="filter-option"><input type="checkbox" checked> Formal Leather Oxfords</label>
+            <label class="filter-option"><input type="checkbox" checked> Casual Canvas Sneakers</label>
+            <label class="filter-option"><input type="checkbox" checked> Boots & Safety Shoes</label>
+        </div>
+        <div class="filter-group">
+            <h4>Carton MOQ</h4>
+            <label class="filter-option"><input type="radio" name="moq" checked> All MOQs</label>
+            <label class="filter-option"><input type="radio" name="moq"> 12 Pairs (1 Case)</label>
+            <label class="filter-option"><input type="radio" name="moq"> 24+ Pairs</label>
+        </div>
+        <div class="filter-group">
+            <h4>Factory Location</h4>
+            <label class="filter-option"><input type="checkbox"> Agra Cluster</label>
+            <label class="filter-option"><input type="checkbox"> Kanpur Cluster</label>
+            <label class="filter-option"><input type="checkbox"> Delhi NCR</label>
+        </div>
+    </aside>
+
+    <!-- Main Product Section -->
+    <main>
+        <div class="catalog-header">
+            <h2>Bulk Footwear Catalog</h2>
+            <span style="font-size: 0.85rem; color: var(--color-text-muted);">Showing live factory stock</span>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid">
+            <!-- Article Card 1 -->
+            <article class="product-card" data-title="air mesh sports running shoes bulk agra">
+                <div class="product-image" onclick="openProductModal('Air Mesh Sports Sneakers')" style="cursor: pointer;">
+                    <span class="moq-badge">MOQ: 1 Case (12 Pairs)</span>
+                    <img src="images/sports_running_shoes.jpg" alt="Sports Running Shoe">
+                </div>
+                <div class="product-info">
+                    <span class="supplier-tag"><i class="fa-solid fa-circle-check"></i> Agra Footwear Hub</span>
+                    <h3 class="product-title">Breathable Air Mesh Sports Sneakers</h3>
+                    
+                    <div class="tier-pricing-box">
+                        <div class="tier-row active"><span>1 - 5 Cases:</span> <span>₹280 / pair</span></div>
+                        <div class="tier-row"><span>6 - 20 Cases:</span> <span>₹240 / pair</span></div>
+                        <div class="tier-row"><span>21+ Cases:</span> <span>₹210 / pair</span></div>
+                    </div>
+                    <button class="add-to-quote-btn" onclick="addToQuote('Air Mesh Sports Sneakers', 280, 'images/sports_running_shoes.jpg')">
+                        + Add Case To Order
+                    </button>
+                </div>
+            </article>
+
+            <!-- Article Card 2 -->
+            <article class="product-card" data-title="genuine leather formal oxford dress shoes kanpur">
+                <div class="product-image" onclick="openProductModal('Leather Formal Oxfords')" style="cursor: pointer;">
+                    <span class="moq-badge">MOQ: 2 Cases (24 Pairs)</span>
+                    <img src="images/leather_shoes.webp" alt="Leather Oxford Shoe">
+                </div>
+                <div class="product-info">
+                    <span class="supplier-tag"><i class="fa-solid fa-circle-check"></i> Kanpur Leather Cluster</span>
+                    <h3 class="product-title">Classic Genuine Leather Formal Oxfords</h3>
+                    
+                    <div class="tier-pricing-box">
+                        <div class="tier-row active"><span>2 - 10 Cases:</span> <span>₹550 / pair</span></div>
+                        <div class="tier-row"><span>11 - 30 Cases:</span> <span>₹490 / pair</span></div>
+                        <div class="tier-row"><span>31+ Cases:</span> <span>₹440 / pair</span></div>
+                    </div>
+                    <button class="add-to-quote-btn" onclick="addToQuote('Leather Formal Oxfords', 550, 'images/leather_shoes.webp')">
+                        + Add Case To Order
+                    </button>
+                </div>
+            </article>
+
+            <!-- Article Card 3 -->
+            <article class="product-card" data-title="high top urban canvas sneakers lifestyle delhi">
+                <div class="product-image" onclick="openProductModal('Urban Canvas Sneakers')" style="cursor: pointer;">
+                    <span class="moq-badge">MOQ: 1 Case (12 Pairs)</span>
+                    <img src="images/canvas_highTop_shoes.jpg" alt="Canvas High Top Shoe">
+                </div>
+                <div class="product-info">
+                    <span class="supplier-tag"><i class="fa-solid fa-circle-check"></i> Delhi OEM Factory</span>
+                    <h3 class="product-title">Urban High-Top Casual Canvas Sneakers</h3>
+                    
+                    <div class="tier-pricing-box">
+                        <div class="tier-row active"><span>1 - 5 Cases:</span> <span>₹320 / pair</span></div>
+                        <div class="tier-row"><span>6 - 15 Cases:</span> <span>₹280 / pair</span></div>
+                        <div class="tier-row"><span>16+ Cases:</span> <span>₹250 / pair</span></div>
+                    </div>
+                    <button class="add-to-quote-btn" onclick="addToQuote('Urban Canvas Sneakers', 320, 'images/canvas_highTop_shoes.jpg')">
+                        + Add Case To Order
+                    </button>
+                </div>
+            </article>
+        </div>
+    </main>
+</div>
+
+<!-- Product Detail Lightbox / Modal -->
+<div id="productModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+        <button class="modal-close-btn" onclick="closeProductModal()">&times;</button>
+        
+        <div class="modal-body">
+            <div class="modal-gallery">
+                <div class="main-image-box">
+                    <button class="gallery-nav-btn prev-btn" onclick="changeModalImage(-1)" aria-label="Previous Image">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <img id="modalMainImg" src="" alt="Main Product Image">
+                    <button class="gallery-nav-btn next-btn" onclick="changeModalImage(1)" aria-label="Next Image">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="thumbnail-grid" id="modalThumbnails"></div>
+            </div>
+
+            <div class="modal-info">
+                <span id="modalSupplier" class="supplier-tag"></span>
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalSku" class="sku-badge"></p>
+                
+                <div class="modal-specs">
+                    <h4><i class="fa-solid fa-list-check"></i> Specs & Material</h4>
+                    <p id="modalSpecsText"></p>
+                </div>
+
+                <div class="modal-reviews-section">
+                    <h4><i class="fa-solid fa-star" style="color: #f59e0b;"></i> Buyer Reviews & Ratings</h4>
+                    <div id="modalReviewsList" class="reviews-list"></div>
+                </div>
+
+                <div class="modal-action-bar">
+                    <button id="modalAddQuoteBtn" class="add-to-quote-btn">
+                        + Add Case To Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Landmark -->
+<footer>
+    <div class="footer-container">
+        <div class="footer-col">
+            <h4>FootCraft Wholesale</h4>
+            <ul>
+                <li>Direct B2B Sourcing Platform</li>
+                <li>Connecting Retailers & Manufacturers</li>
+                <li>Agra | Kanpur | Delhi | Mumbai</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Footwear Categories</h4>
+            <ul>
+                <li><a href="#catalog">Men's Sports Footwear</a></li>
+                <li><a href="#catalog">Formal Leather Collection</a></li>
+                <li><a href="#catalog">Casuals & Loafers</a></li>
+                <li><a href="#catalog">Safety & Industrial Boots</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Buyer Services</h4>
+            <ul>
+                <li><a href="orders.html">My Orders & Live Tracking</a></li>
+                <li><a href="bulk-order.html">Custom Box Branding (OEM)</a></li>
+                <li><a href="bulk-order.html">COD & Online UPI Checkout</a></li>
+                <li><a href="bulk-order.html">Freight & Logistics Tracking</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact B2B Desk</h4>
+            <ul>
+                <li><i class="fa-solid fa-phone"></i> +91 7006296908</li>
+                <li><i class="fa-solid fa-envelope"></i> mechoudhary102@gmail.com</li>
+                <li><i class="fa-solid fa-location-dot"></i> Jammu & Kashmir, India</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 FootCraft B2B Marketplace | Powered by Choudhary Shoe Hub</p>
+    </div>
+</footer>
+
+<script src="JavaScript/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Order & Payment Checkout | FootCraft B2B</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <link rel="stylesheet" href="queries/Mqueries.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet Interactive Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+       (function(){
+          emailjs.init("zHbhgrzFW21EIOivP");
+       })();
+    </script>
+    <style>
+        .checkout-page-wrapper { max-width: 980px; margin: 2.5rem auto; padding: 0 1.25rem; }
+    </style>
+</head>
+<body>
+
+<div class="announcement-bar">
+    <i class="fa-solid fa-truck-ramp-box"></i> Direct Factory Wholesale Checkout | <span>Free Pallet Shipping</span> on Orders Over ₹50,000
+</div>
+
+<header>
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <span class="logo-badge">B2B</span> FootCraft
+        </a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html#catalog">Catalog</a></li>
+                <li><a href="bulk-order.html" style="font-weight: 700; color: var(--color-mocha);">Bulk Order</a></li>
+                <li><a href="orders.html" id="navMyOrdersLink"><i class="fa-solid fa-truck-fast"></i> My Orders</a></li>
+                <li><a href="admin.html">Admin</a></li>
+            </ul>
+            <button class="cart-btn" onclick="openCartAlert()">
+                <i class="fa-solid fa-boxes-packing"></i> Quote (<span id="cartCount">0</span>)
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="checkout-page-wrapper">
+    <section class="bulk-order-section" id="bulk-order" style="margin-top: 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.4rem;">
+            <h2 style="margin:0;"><i class="fa-solid fa-file-signature"></i> Fast B2B Order & Payment Checkout</h2>
+            <a href="orders.html" style="font-size:0.86rem; font-weight:600; color:#2563eb; text-decoration:none;">
+                <i class="fa-solid fa-user-lock"></i> Sign in with OTP to auto-fill & track &rarr;
+            </a>
+        </div>
+        <p>Select shoe SKUs, pin your exact shop delivery location on the map, and choose COD or Online UPI/Card Payment.</p>
+
+        <!-- Multi-Quote Transfer Alert (Populated from quotes.html) -->
+        <div id="multiQuoteAlert" style="display: none; background: #fefce8; border-left: 4px solid #eab308; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px;">
+            <strong style="color: #854d0e;"><i class="fa-solid fa-boxes-stacked"></i> Multi-Style Quote Loaded:</strong>
+            <ul id="multiQuoteList" style="margin: 8px 0 0 20px; color: #444; font-size: 0.9rem;"></ul>
+        </div>
+
+        <!-- Order Form -->
+        <form id="proformaForm" onsubmit="handleFormSubmit(event)">
+            <div class="order-form-grid">
+                <div class="form-control">
+                    <label for="businessName">GST / Business Name</label>
+                    <input type="text" id="businessName" placeholder="e.g., Malik Footwear Retail" required>
+                </div>
+
+                <div class="form-control">
+                    <label for="customerPhone">Phone / WhatsApp Number</label>
+                    <input type="tel" id="customerPhone" placeholder="e.g., +91 9876543210" required>
+                </div>
+
+                <div class="form-control">
+                    <label for="customerEmail">Email Address</label>
+                    <input type="email" id="customerEmail" placeholder="e.g., buyer@footwear.com" required>
+                </div>
+
+                <div class="form-control">
+                    <label for="shoeSku">Select Product SKU</label>
+                    <select id="shoeSku" required>
+                        <option value="">Select Shoe Style</option>
+                        <option value="SKU-MESH-90">Air Mesh Sports Sneakers (AGRA-90)</option>
+                        <option value="SKU-LTHR-12">Leather Formal Oxfords (KNPR-12)</option>
+                        <option value="SKU-CNVS-44">Urban High-Top Canvas (DEL-44)</option>
+                    </select>
+                </div>
+
+                <div class="form-control">
+                    <label for="caseQty">Carton Quantity (Cases)</label>
+                    <input type="number" id="caseQty" min="1" value="1" required>
+                </div>
+
+                <div class="form-control">
+                    <label for="paymentMethod">Payment Option *</label>
+                    <select id="paymentMethod" required>
+                        <option value="CASH_ON_DELIVERY">Cash on Delivery (COD — Pay on Delivery)</option>
+                        <option value="UPI_QR">Pay Online — UPI / QR (GPay, PhonePe, Paytm)</option>
+                        <option value="DEBIT_CREDIT_CARD">Pay Online — Credit / Debit Card</option>
+                        <option value="NETBANKING">Pay Online — NetBanking (SBI, HDFC, ICICI)</option>
+                        <option value="RTGS_NEFT">Bank RTGS / NEFT Proforma Transfer</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Delivery Address & Interactive Map Location Picker -->
+            <div style="margin: 1.25rem 0; padding: 1.15rem; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 0.75rem;">
+                    <label for="deliveryAddress" style="font-weight: 700; color: #111827; margin: 0;">
+                        <i class="fa-solid fa-location-dot" style="color: #dc2626;"></i> Delivery Shop / Warehouse Address *
+                    </label>
+                    <button type="button" id="detectGpsBtn" onclick="detectUserGpsLocation()" style="background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-crosshairs"></i> Use My Current GPS Location
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-bottom: 0.75rem;">
+                    <input type="text" id="mapSearchInput" placeholder="Search city, bazaar, or PIN code on map (e.g., Poonch, Jammu)..." style="flex: 1; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    <button type="button" onclick="searchLocationOnMap()" style="background: #374151; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-magnifying-glass"></i> Find
+                    </button>
+                </div>
+
+                <div id="deliveryMap" style="height: 250px; width: 100%; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 0.65rem; z-index: 1;"></div>
+                <small id="mapCoordHint" style="display: block; color: #6b7280; margin-bottom: 0.65rem;">
+                    Tip: Click anywhere on the map or drag the blue pin to mark your exact shop / transport delivery gate.
+                </small>
+
+                <textarea id="deliveryAddress" rows="2" placeholder="Full delivery address (Shop No., Main Bazaar / Landmark, City, State, PIN Code)" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit;"></textarea>
+                <input type="hidden" id="deliveryLat">
+                <input type="hidden" id="deliveryLng">
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a href="index.html#catalog" class="cart-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                    &larr; Back to Catalog
+                </a>
+                <button type="submit" id="submitOrderBtn" class="submit-btn" style="flex: 1; min-width: 240px;">Confirm Order & Generate Proforma</button>
+            </div>
+        </form>
+
+        <!-- Order Success Message Card -->
+        <div id="orderSuccessCard" style="display: none; text-align: center; padding: 35px 20px; background: #ffffff; border-radius: 12px; border: 2px solid #22c55e; margin-top: 20px;">
+            <i class="fa-solid fa-circle-check" style="font-size: 3.5rem; color: #22c55e; margin-bottom: 15px;"></i>
+            <h2 style="color: #111; margin-bottom: 10px;">Wholesale Order Placed Successfully!</h2>
+            <p style="color: #555; font-size: 1rem; max-width: 600px; margin: 0 auto 20px auto;">
+                Thank you, <strong id="successBusinessName"></strong>. Your order for <strong id="successOrderDetails"></strong> (<span id="successPaymentMode" style="font-weight:600; color:#047857;"></span>) has been confirmed.
+            </p>
+            <blockquote style="background: #f9fafb; border-left: 4px solid #22c55e; padding: 12px 16px; margin: 0 auto 20px auto; max-width: 520px; text-align: left; font-size: 0.9rem; color: #444;">
+                <i class="fa-solid fa-envelope"></i> Confirmation dispatched to <span id="successCustomerEmail" style="font-weight: 600;"></span> and the assigned seller (<span id="successSellerEmail" style="font-weight: 600;">Verified Factory Partner</span>).
+            </blockquote>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <a href="orders.html" class="submit-btn" style="text-decoration:none; width:auto; padding:10px 24px; background:#2563eb;">
+                    <i class="fa-solid fa-truck-fast"></i> Track Order Live
+                </a>
+                <button onclick="resetOrderForm()" class="submit-btn" style="width: auto; padding: 10px 24px;">Place Another Request</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <div class="footer-container">
+        <div class="footer-col">
+            <h4>FootCraft Wholesale</h4>
+            <ul>
+                <li>Direct B2B Sourcing Platform</li>
+                <li>Connecting Retailers & Manufacturers</li>
+                <li>Agra | Kanpur | Delhi | Mumbai</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Buyer Services</h4>
+            <ul>
+                <li><a href="index.html#catalog">Browse Footwear Catalog</a></li>
+                <li><a href="orders.html">My Orders & Live Tracking</a></li>
+                <li><a href="bulk-order.html">COD & Online UPI Checkout</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact B2B Desk</h4>
+            <ul>
+                <li><i class="fa-solid fa-phone"></i> +91 7006296908</li>
+                <li><i class="fa-solid fa-envelope"></i> mechoudhary102@gmail.com</li>
+                <li><i class="fa-solid fa-location-dot"></i> Jammu & Kashmir, India</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 FootCraft B2B Marketplace | Powered by Choudhary Shoe Hub</p>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="JavaScript/script.js"></script>
+</body>
+</html>
