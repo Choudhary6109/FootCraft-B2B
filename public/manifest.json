@@ -1,4 +1,5 @@
 {
+  "id": "/index.html",
   "name": "FootCraft Wholesale B2B",
   "short_name": "FootCraft B2B",
   "description": "Factory B2B wholesale marketplace for bulk buyers and distributors.",
@@ -8,6 +9,7 @@
   "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "categories": ["business", "shopping"],
   "icons": [
     {
       "src": "/images/icon-192.png",
