@@ -749,3 +749,81 @@ img, video, svg {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* =========================================================
+   BULK-ORDER.HTML MOBILE RESPONSIVE FIXES
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Stack split layout (product list + order summary/checkout) into 1 column */
+  .bulk-order-container,
+  .checkout-layout,
+  .order-wrapper,
+  .split-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    gap: 16px !important;
+  }
+
+  /* Make order summary / cart panel full width instead of fixed sidebar */
+  .order-summary,
+  .cart-summary,
+  .checkout-sidebar,
+  .summary-box {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* Keep bulk-order rows/cards compact and readable on phones */
+  .bulk-item,
+  .order-row,
+  .cart-item {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .bulk-item img,
+  .cart-item img {
+    width: 64px !important;
+    height: 64px !important;
+    object-fit: cover !important;
+    border-radius: 6px !important;
+  }
+
+  /* Prevent iOS/Android auto-zoom and overflow on case quantity & address inputs */
+  input[type="number"],
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .qty-input,
+  input[type="number"] {
+    width: 76px !important;
+    padding: 8px !important;
+    text-align: center !important;
+  }
+
+  /* Make submit / Razorpay / COD order buttons full-width and easy to tap */
+  .place-order-btn,
+  .checkout-btn,
+  button[type="submit"] {
+    width: 100% !important;
+    padding: 14px !important;
+    font-size: 16px !important;
+  }
+}
