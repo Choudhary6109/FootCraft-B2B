@@ -1,4 +1,261 @@
- @media (min-width: 768px) {
+/* =========================================================
+   GLOBAL BOX MODEL & OVERFLOW GUARD (ALL PAGES)
+   ========================================================= */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img, video, svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* =========================================================
+   MOBILE & TABLET BREAKPOINTS (MAX-WIDTH: 767px)
+   ========================================================= */
+@media (max-width: 767px) {
+    /* 1. Announcement Bar & Header Navigation (All Pages) */
+    .announcement-bar {
+        font-size: 0.78rem;
+        padding: 8px 10px;
+        line-height: 1.4;
+    }
+
+    .nav-container {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        gap: 8px;
+    }
+
+    .nav-container nav {
+        width: 100%;
+        display: flex !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 12px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .nav-links a {
+        font-size: 0.88rem;
+        padding: 4px 6px;
+    }
+
+    /* 2. Catalog & Hero (index.html) */
+    .hero-container {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1.5rem 1rem;
+    }
+
+    .hero-text h1 {
+        font-size: 1.65rem;
+        line-height: 1.25;
+    }
+
+    .hero-stats {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .main-layout {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 1.25rem;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-card img,
+    .product-img {
+        height: 150px;
+        object-fit: cover;
+    }
+
+    /* 3. Bulk Order Page (bulk-order.html) */
+    .checkout-page-wrapper {
+        margin: 1.25rem auto;
+        padding: 0 10px;
+    }
+
+    .bulk-order-section {
+        padding: 16px 14px;
+    }
+
+    .bulk-order-section h2 {
+        font-size: 1.2rem;
+    }
+
+    .order-form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #deliveryMap {
+        height: 200px;
+    }
+
+    /* 4. Admin & Factory Portal (admin.html) */
+    .portal-wrapper {
+        margin: 1.25rem auto;
+        padding: 0 10px;
+    }
+
+    .auth-card {
+        margin: 1.25rem auto;
+        padding: 1.25rem 1rem;
+    }
+
+    .auth-tabs {
+        flex-wrap: wrap;
+    }
+
+    .dashboard-tabs {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .dash-tab-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 11px 14px;
+    }
+
+    .panel-box {
+        padding: 1rem 0.85rem;
+    }
+
+    .form-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    #publishProductBtn {
+        width: 100% !important;
+    }
+
+    .modal-card {
+        padding: 1.25rem 1rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    /* 5. Buyer Orders & Live Tracking (orders.html) */
+    .buyer-wrapper {
+        margin: 1.25rem auto;
+        padding: 0 10px;
+    }
+
+    .auth-box {
+        margin: 1.25rem auto;
+        padding: 1.25rem 1rem;
+    }
+
+    .auth-box .auth-tabs {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .order-card {
+        padding: 1rem 0.85rem;
+    }
+
+    /* Stack the 5 shipment tracking stages vertically on mobile */
+    .tracker-steps {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        text-align: left;
+    }
+
+    .step-item {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+    }
+
+    /* 6. Standalone Quote Summary Page (quotes.html) */
+    .quote-wrapper {
+        margin: 1.25rem auto;
+        padding: 0 10px;
+        width: 100%;
+    }
+
+    #quotePageContainer {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .quote-summary-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        padding: 1rem;
+    }
+
+    .quote-summary-bar a,
+    .quote-summary-bar button {
+        width: 100% !important;
+        text-align: center;
+    }
+
+    /* 7. Prevent Mobile Auto-Zoom on All Inputs & Safe Table Scrolling */
+    input, select, textarea {
+        font-size: 16px !important;
+        max-width: 100%;
+    }
+
+    .modal-body {
+        grid-template-columns: 1fr;
+    }
+
+    .quote-table {
+        min-width: 580px;
+    }
+
+    /* 8. Footer Stacking */
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 24px 16px;
+    }
+}
+
+/* Extra-narrow phones (< 380px): 1-column product cards */
+@media (max-width: 380px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   TABLET & DESKTOP BREAKPOINTS (MIN-WIDTH: 640px / 768px / 1024px)
+   ========================================================= */
+@media (min-width: 640px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
     .hero-container {
         grid-template-columns: 1.2fr 0.8fr;
     }
@@ -8,11 +265,13 @@
         line-height: 1.2;
         margin-bottom: 1rem;
     }
+
     .hero-text p {
         color: var(--color-text-muted);
         margin-bottom: 1.5rem;
         font-size: 1rem;
     }
+
     .hero-stats {
         display: flex;
         gap: 1.5rem;
@@ -20,14 +279,17 @@
         border-top: 1px solid var(--color-card-border);
         padding-top: 1.5rem;
     }
+
     .stat-item h4 {
         font-size: 1.25rem;
         color: var(--color-mocha);
     }
+
     .stat-item p {
         font-size: 0.75rem;
         margin-bottom: 0;
     }
+
     .hero-card {
         background-color: var(--color-moonlit-grey);
         border: 1px solid var(--color-card-border);
@@ -35,38 +297,22 @@
         padding: 1.5rem;
         text-align: center;
     }
+
+    .order-form-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .footer-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }
 
 @media (min-width: 1024px) {
     .main-layout {
         grid-template-columns: 260px 1fr;
     }
-}
-@media (min-width: 640px) {
-    .product-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-@media (min-width: 1024px) {
+
     .product-grid {
         grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-
-@media (min-width: 768px) {
-    .order-form-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
- @media (min-width: 768px) {
-    .footer-container {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .modal-body {
-        grid-template-columns: 1fr;
     }
 }
