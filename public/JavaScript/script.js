@@ -842,3 +842,61 @@ document.addEventListener('DOMContentLoaded', async () => {
     refreshCartBadge();
     checkPrefilledMultiOrder();
 });
+
+// =========================================================
+// FREE PWA ONE-TAP INSTALL + ANDROID APK FALLBACK
+// =========================================================
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const installBtn = document.getElementById('installAppBtn');
+    if (installBtn) {
+        installBtn.style.display = 'inline-flex';
+    }
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installAppBtn');
+    if (installBtn) {
+        installBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> App Installed';
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const installBtn = document.getElementById('installAppBtn');
+    if (!installBtn) return;
+
+    // Hide button if already running inside the installed standalone app
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        installBtn.style.display = 'none';
+        return;
+    }
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+            }
+            return;
+        }
+
+        const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        if (isIos) {
+            alert('To install FootCraft B2B on iPhone/iPad:\n1. Tap the Share button at the bottom of Safari.\n2. Scroll down and tap "Add to Home Screen".');
+            return;
+        }
+
+        // Fallback for Android / Desktop browsers without native prompt: download the signed APK directly
+        const link = document.createElement('a');
+        link.href = 'downloads/FootCraft-B2B.apk';
+        link.download = 'FootCraft-B2B.apk';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    });
+});
