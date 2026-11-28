@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.footcraft_b2b.twa",
+        "sha256_cert_fingerprints": ["51:2A:66:F9:A9:86:3C:DC:37:DF:0D:17:D6:DB:F4:14:29:A7:9B:A1:92:C5:03:04:B5:60:82:0E:5E:40:6D:27"]
+      }
+    }]
