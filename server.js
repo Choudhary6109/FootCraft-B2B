@@ -888,7 +888,6 @@ app.post('/api/orders', async (req, res) => {
             ]
         );
 
-        // Save default delivery location onto buyer profile if registered
         if (buyerEmail) {
             await client.query(
                 `UPDATE users 
@@ -992,6 +991,109 @@ app.delete('/api/orders/:id', verifyJWT, async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`FootCraft Production API running at http://localhost:${PORT}`);
+// ==========================================
+// 5. AUTOMATIC DATABASE SCHEMA MIGRATION
+// ==========================================
+async function ensureSchema() {
+    try {
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS admins (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(150) DEFAULT 'FootCraft Partner',
+                email VARCHAR(150) UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                status VARCHAR(30) DEFAULT 'APPROVED',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            ALTER TABLE admins ADD COLUMN IF NOT EXISTS name VARCHAR(150) DEFAULT 'FootCraft Partner';
+            ALTER TABLE admins ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'APPROVED';
+
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                business_name VARCHAR(200) NOT NULL,
+                email VARCHAR(150) UNIQUE NOT NULL,
+                phone VARCHAR(30),
+                password TEXT NOT NULL,
+                otp_code VARCHAR(10),
+                otp_expires_at TIMESTAMP,
+                saved_address TEXT,
+                saved_lat DOUBLE PRECISION,
+                saved_lng DOUBLE PRECISION,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_code VARCHAR(10);
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMP;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_address TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lat DOUBLE PRECISION;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lng DOUBLE PRECISION;
+
+            CREATE TABLE IF NOT EXISTS products (
+                id SERIAL PRIMARY KEY,
+                sku VARCHAR(80) UNIQUE NOT NULL,
+                title VARCHAR(200) NOT NULL,
+                supplier VARCHAR(150) NOT NULL,
+                category VARCHAR(100) NOT NULL,
+                moq_cases INT DEFAULT 1,
+                available_cases INT DEFAULT 100,
+                tier1_range VARCHAR(50),
+                tier1_price INT NOT NULL,
+                tier2_range VARCHAR(50),
+                tier2_price INT,
+                tier3_range VARCHAR(50),
+                tier3_price INT,
+                image_url TEXT,
+                images_json TEXT,
+                video_url TEXT,
+                specs TEXT,
+                created_by VARCHAR(150),
+                seller_email VARCHAR(150),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS available_cases INT DEFAULT 100;
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS images_json TEXT;
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT;
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS created_by VARCHAR(150);
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS seller_email VARCHAR(150);
+
+            CREATE TABLE IF NOT EXISTS wholesale_orders (
+                id SERIAL PRIMARY KEY,
+                business_name VARCHAR(200) NOT NULL,
+                sku TEXT NOT NULL,
+                case_qty INT NOT NULL,
+                seller_email VARCHAR(150),
+                buyer_email VARCHAR(150),
+                buyer_phone VARCHAR(30),
+                payment_method VARCHAR(50) DEFAULT 'CASH_ON_DELIVERY',
+                payment_status VARCHAR(50) DEFAULT 'COD_DUE_ON_DELIVERY',
+                razorpay_order_id VARCHAR(100),
+                order_status VARCHAR(50) DEFAULT 'ORDER_PLACED',
+                tracking_note TEXT,
+                delivery_address TEXT,
+                delivery_lat DOUBLE PRECISION,
+                delivery_lng DOUBLE PRECISION,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS seller_email VARCHAR(150);
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS buyer_email VARCHAR(150);
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS buyer_phone VARCHAR(30);
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50) DEFAULT 'CASH_ON_DELIVERY';
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(50) DEFAULT 'COD_DUE_ON_DELIVERY';
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS razorpay_order_id VARCHAR(100);
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS order_status VARCHAR(50) DEFAULT 'ORDER_PLACED';
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS tracking_note TEXT;
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_address TEXT;
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lat DOUBLE PRECISION;
+            ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lng DOUBLE PRECISION;
+        `);
+        console.log('Database schema synchronized successfully.');
+    } catch (err) {
+        console.error('Schema Sync Error:', err.message);
+    }
+}
+
+ensureSchema().then(() => {
+    app.listen(PORT, () => {
+        console.log(`FootCraft Production API running at http://localhost:${PORT}`);
+    });
 });
