@@ -991,6 +991,9 @@ app.delete('/api/orders/:id', verifyJWT, async (req, res) => {
     }
 });
 
+// ==========================================
+// 5. AUTOMATIC DATABASE SCHEMA MIGRATION
+// ==========================================
 async function ensureSchema() {
     const statements = [
         `CREATE TABLE IF NOT EXISTS admins (
