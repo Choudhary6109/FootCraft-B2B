@@ -1000,12 +1000,21 @@ async function ensureSchema() {
             id SERIAL PRIMARY KEY,
             name VARCHAR(150) DEFAULT 'FootCraft Partner',
             email VARCHAR(150) UNIQUE NOT NULL,
-            password TEXT NOT NULL,
+            password TEXT,
             status VARCHAR(30) DEFAULT 'APPROVED',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS name VARCHAR(150) DEFAULT 'FootCraft Partner'`,
+        `ALTER TABLE admins ADD COLUMN IF NOT EXISTS email VARCHAR(150)`,
+        `ALTER TABLE admins ADD COLUMN IF NOT EXISTS password TEXT`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'APPROVED'`,
+        // Copy old password_hash into password if your old table used password_hash
+        `DO $$ BEGIN
+            IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='admins' AND column_name='password_hash') THEN
+                UPDATE admins SET password = password_hash WHERE password IS NULL;
+            END IF;
+        END $$`,
+
         `CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
             business_name VARCHAR(200) NOT NULL,
@@ -1019,12 +1028,16 @@ async function ensureSchema() {
             saved_lng DOUBLE PRECISION,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS business_name VARCHAR(200)`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150)`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30)`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS password TEXT`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_code VARCHAR(10)`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMP`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_address TEXT`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lat DOUBLE PRECISION`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lng DOUBLE PRECISION`,
+
         `CREATE TABLE IF NOT EXISTS products (
             id SERIAL PRIMARY KEY,
             sku VARCHAR(80) UNIQUE NOT NULL,
@@ -1047,11 +1060,21 @@ async function ensureSchema() {
             seller_email VARCHAR(150),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS moq_cases INT DEFAULT 1`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS available_cases INT DEFAULT 100`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier1_range VARCHAR(50)`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier1_price INT`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier2_range VARCHAR(50)`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier2_price INT`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier3_range VARCHAR(50)`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS tier3_price INT`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS images_json TEXT`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT`,
+        `ALTER TABLE products ADD COLUMN IF NOT EXISTS specs TEXT`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS created_by VARCHAR(150)`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS seller_email VARCHAR(150)`,
+
         `CREATE TABLE IF NOT EXISTS wholesale_orders (
             id SERIAL PRIMARY KEY,
             business_name VARCHAR(200) NOT NULL,
@@ -1087,14 +1110,8 @@ async function ensureSchema() {
         try {
             await db.query(sql);
         } catch (err) {
-            console.error('Migration Statement Warning:', err.message, '| SQL:', sql.slice(0, 60));
+            console.error('Migration Statement Warning:', err.message);
         }
     }
     console.log('Database schema synchronized successfully.');
 }
-
-ensureSchema().then(() => {
-    app.listen(PORT, () => {
-        console.log(`FootCraft Production API running at http://localhost:${PORT}`);
-    });
-});
