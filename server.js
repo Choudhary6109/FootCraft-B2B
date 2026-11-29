@@ -1009,11 +1009,14 @@ async function ensureSchema() {
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS email VARCHAR(150)`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS password TEXT`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'APPROVED'`,
-        `DO $$ BEGIN
-            IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='admins' AND column_name='password_hash') THEN
-                UPDATE admins SET password = password_hash WHERE password IS NULL;
-            END IF;
-        END $$`,
+        `DO $$ DECLARE r RECORD; BEGIN
+        FOR r IN SELECT column_name FROM information_schema.columns
+                 WHERE table_name = 'admins' AND is_nullable = 'NO'
+                   AND column_name NOT IN ('id', 'email')
+        LOOP
+            EXECUTE format('ALTER TABLE admins ALTER COLUMN %I DROP NOT NULL', r.column_name);
+        END LOOP;
+    END $$`,
 
         `CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
