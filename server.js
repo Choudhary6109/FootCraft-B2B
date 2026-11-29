@@ -1040,6 +1040,16 @@ async function ensureSchema() {
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_address TEXT`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lat DOUBLE PRECISION`,
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS saved_lng DOUBLE PRECISION`,
+        `DO $$ DECLARE r RECORD; BEGIN
+        FOR r IN SELECT table_name, column_name FROM information_schema.columns
+                 WHERE table_schema = 'public'
+                   AND table_name IN ('admins', 'users', 'products', 'wholesale_orders')
+                   AND is_nullable = 'NO'
+                   AND column_name <> 'id'
+        LOOP
+            EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', r.table_name, r.column_name);
+        END LOOP;
+    END $$`,
 
         `CREATE TABLE IF NOT EXISTS products (
             id SERIAL PRIMARY KEY,
@@ -1077,6 +1087,16 @@ async function ensureSchema() {
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS specs TEXT`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS created_by VARCHAR(150)`,
         `ALTER TABLE products ADD COLUMN IF NOT EXISTS seller_email VARCHAR(150)`,
+        `DO $$ DECLARE r RECORD; BEGIN
+        FOR r IN SELECT table_name, column_name FROM information_schema.columns
+                 WHERE table_schema = 'public'
+                   AND table_name IN ('admins', 'users', 'products', 'wholesale_orders')
+                   AND is_nullable = 'NO'
+                   AND column_name <> 'id'
+        LOOP
+            EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', r.table_name, r.column_name);
+        END LOOP;
+    END $$`,
 
         `CREATE TABLE IF NOT EXISTS wholesale_orders (
             id SERIAL PRIMARY KEY,
@@ -1107,6 +1127,16 @@ async function ensureSchema() {
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_address TEXT`,
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lat DOUBLE PRECISION`,
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lng DOUBLE PRECISION`
+        `DO $$ DECLARE r RECORD; BEGIN
+        FOR r IN SELECT table_name, column_name FROM information_schema.columns
+                 WHERE table_schema = 'public'
+                   AND table_name IN ('admins', 'users', 'products', 'wholesale_orders')
+                   AND is_nullable = 'NO'
+                   AND column_name <> 'id'
+        LOOP
+            EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', r.table_name, r.column_name);
+        END LOOP;
+    END $$`,
     ];
 
     for (const sql of statements) {
