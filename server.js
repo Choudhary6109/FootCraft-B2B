@@ -245,11 +245,12 @@ app.post('/api/admin/login', async (req, res) => {
         }
 
         const user = result.rows[0];
+        const storedPass = user.password || '';
 
         let passwordValid = false;
-        if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
-            passwordValid = await bcrypt.compare(password, user.password);
-        } else if (user.password === password) {
+        if (storedPass.startsWith('$2b$') || storedPass.startsWith('$2a$')) {
+            passwordValid = await bcrypt.compare(password, storedPass);
+        } else if (storedPass && storedPass === password) {
             passwordValid = true;
             const upgradedHash = await bcrypt.hash(password, 10);
             await db.query('UPDATE admins SET password = $1 WHERE id = $2', [upgradedHash, user.id]);
@@ -339,7 +340,7 @@ app.post('/api/users/login', async (req, res) => {
         }
 
         const user = result.rows[0];
-        const valid = await bcrypt.compare(password, user.password);
+        const valid = await bcrypt.compare(password, user.password || '');
         if (!valid) {
             return res.status(401).json({ error: 'Incorrect password.' });
         }
@@ -1008,7 +1009,6 @@ async function ensureSchema() {
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS email VARCHAR(150)`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS password TEXT`,
         `ALTER TABLE admins ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'APPROVED'`,
-        // Copy old password_hash into password if your old table used password_hash
         `DO $$ BEGIN
             IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='admins' AND column_name='password_hash') THEN
                 UPDATE admins SET password = password_hash WHERE password IS NULL;
@@ -1115,3 +1115,9 @@ async function ensureSchema() {
     }
     console.log('Database schema synchronized successfully.');
 }
+
+ensureSchema().then(() => {
+    app.listen(PORT, () => {
+        console.log(`FootCraft Production API running at http://localhost:${PORT}`);
+    });
+});
