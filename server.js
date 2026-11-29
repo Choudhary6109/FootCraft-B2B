@@ -1126,7 +1126,7 @@ async function ensureSchema() {
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS tracking_note TEXT`,
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_address TEXT`,
         `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lat DOUBLE PRECISION`,
-        `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lng DOUBLE PRECISION`
+        `ALTER TABLE wholesale_orders ADD COLUMN IF NOT EXISTS delivery_lng DOUBLE PRECISION`,
         `DO $$ DECLARE r RECORD; BEGIN
         FOR r IN SELECT table_name, column_name FROM information_schema.columns
                  WHERE table_schema = 'public'
